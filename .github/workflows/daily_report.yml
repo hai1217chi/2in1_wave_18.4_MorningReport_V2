@@ -1,9 +1,7 @@
 name: 每日權值股 AI 晨報
 
 on:
-  schedule:
-    # 台灣時間 週一~週六 06:50 = UTC 週日~週五 22:50 (台灣是 UTC+8)
-    - cron: "50 22 * * 0-5"
+  # 定時觸發改由 Cloudflare Worker 週一~週六台灣時間 06:50 透過 repository_dispatch 觸發
   # 允許在 GitHub 網頁上手動按按鈕，馬上跑一次來測試
   workflow_dispatch:
   # 🟢 新增此區塊：允許 Cloudflare Worker 透過 LINE 觸發
@@ -19,6 +17,8 @@ permissions:
 jobs:
   run-report:
     runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Taipei
     steps:
         - name: Checkout code
           uses: actions/checkout@v4
@@ -45,7 +45,7 @@ jobs:
       
             # 靈活判斷參數來源 (優先序: Cloudflare Client Payload > 手動點擊 Inputs > 定時排程預設)
             STOCK_QUERY: ${{ github.event.client_payload.query || inputs.query || '2330' }}
-            RUN_MODE: ${{ github.event.client_payload.mode || inputs.mode || (github.event_name == 'schedule' && 'morning_report' || 'single_stock') }}
+            RUN_MODE: ${{ github.event.client_payload.mode || inputs.mode || 'single_stock' }}
       
             # 信件寄送 Resend API 與收件者 Secrets
             RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
