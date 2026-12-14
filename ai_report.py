@@ -9,6 +9,7 @@ AI 晨報模組
 
 import json
 import os
+import time
 
 import requests
 
@@ -223,20 +224,34 @@ def markdown_to_html(md_text: str) -> str:
 
 
 def call_gemini(prompt: str, api_key: str) -> str:
-    """呼叫 Gemini API，回傳生成的文字內容。"""
-    resp = requests.post(
-        GEMINI_URL,
-        params={"key": api_key},
-        json={"contents": [{"parts": [{"text": prompt}]}]},
-        timeout=120,
-    )
-    resp.raise_for_status()
-    data = resp.json()
+    """呼叫 Gemini API，回傳生成的文字內容。暫時性錯誤（429/5xx/連線問題）自動重試，最多 3 次。"""
+    for attempt in range(3):
+        try:
+            resp = requests.post(
+                GEMINI_URL,
+                params={"key": api_key},
+                json={"contents": [{"parts": [{"text": prompt}]}]},
+                timeout=120,
+            )
+            if resp.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                wait = 5 * (attempt + 1)
+                print(f"⚠ Gemini 回傳 {resp.status_code}，{wait} 秒後重試（第 {attempt + 2}/3 次）")
+                time.sleep(wait)
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+        except requests.RequestException:
+            if attempt < 2:
+                wait = 5 * (attempt + 1)
+                print(f"⚠ Gemini 連線失敗，{wait} 秒後重試（第 {attempt + 2}/3 次）")
+                time.sleep(wait)
+                continue
+            raise
 
-    try:
-        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
-    except (KeyError, IndexError) as e:
-        raise RuntimeError(f"Gemini 回傳格式異常，無法解析內容: {data}") from e
+        try:
+            return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        except (KeyError, IndexError) as e:
+            raise RuntimeError(f"Gemini 回傳格式異常，無法解析內容: {data}") from e
 
 
 def build_portfolio_prompt(merged_holdings: list, news_headlines: dict) -> str:
