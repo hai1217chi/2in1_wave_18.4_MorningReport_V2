@@ -10,6 +10,7 @@ AI 晨報模組
 import json
 import os
 import time
+from datetime import datetime, timedelta, timezone
 
 import requests
 
@@ -95,27 +96,31 @@ def build_market_overview_prompt(market_snapshot: dict, news_headlines: dict) ->
     """
     market_json = json.dumps(market_snapshot or {}, ensure_ascii=False, indent=None)
     news_json = json.dumps(news_headlines or {}, ensure_ascii=False, indent=None)
+    now_tw = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
 
     return f"""你是一位擁有20年以上經驗的基金經理人，專精台股波段操作。
 
-以下是「今日大盤/美股/國際市場快照」（收盤價與漲跌幅）：
+現在是台灣時間 {now_tw}，台股尚未開盤（09:00 開盤），這是一份開盤前晨報。
+
+以下是「最近一個交易日收盤的大盤/美股/國際市場快照」（收盤價與漲跌幅）：台股數字是前一交易日的收盤，美股與國際指標是最近一個交易時段的收盤，都不是今天的盤中或收盤結果。
 
 {market_json}
 
-以下是「今日相關新聞標題」（依關鍵字分組，可能不完整，僅供參考方向）：
+以下是「近 24 小時相關新聞標題」（依關鍵字分組，可能不完整，僅供參考方向）：
 
 {news_json}
 
 請根據以上資料，撰寫繁體中文的市場總覽，內容包含以下兩個部分，請用 Markdown 標題分段：
 
 ## 今天盤勢
-綜合台股大盤/美股/國際指標（VIX、美元指數、美債殖利率等），簡短描述今天的市場氛圍與國際連動。
+先以「前一交易日」描述台股收盤表現（例如「台股前一交易日收在…」），再綜合美股/國際指標（VIX、美元指數、美債殖利率等），簡短說明今天開盤前的市場氛圍、國際連動與今日關注。絕對不要把前一交易日的收盤寫成「今日收在」「今日重挫」「今日大漲」等今天已經發生的結果。
 
 ## 國際新聞觀察
 從新聞標題中挑出 2-3 則可能影響台股的重點，用自己的話簡短說明（如果新聞資料是空的，
-這段可以寫「今日無重大相關新聞」，不要編造內容）。
+這段可以寫「近一日無重大相關新聞」，不要編造內容）。
 
 注意：
+- 日期用詞要精確：已收盤的數字一律稱「前一交易日」或「最近一個交易日」，「今天/今日」只能用於開盤前觀察與今日關注。
 - 語氣專業、精簡，避免空泛的廢話。
 - 新聞資料可能不完整或抓取失敗，若資料為空請誠實說明，不要編造內容。
 - 直接輸出內容本身，不要加開場白。
