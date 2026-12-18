@@ -869,6 +869,13 @@ def fetch_yahoo_data(ticker: str, period: str = PERIOD) -> pd.DataFrame:
         df = df[~df.index.duplicated(keep='last')].sort_index()
         # 移除全欄 NaN 的行（常見於節假日填充）
         df.dropna(how='all', inplace=True)
+        # Yahoo 有時回非空但 close 大量無效（如部分 ETF），有效收盤不足 80 筆就改用 FinMind
+        valid_close = df["close"].dropna() if "close" in df.columns else pd.Series(dtype=float)
+        if len(valid_close) < 80:
+            print(f"  ⚠️ {ticker} Yahoo 有效收盤僅 {len(valid_close)} 筆，嘗試 FinMind 備援")
+            df_fm = fetch_finmind_price(ticker, period)
+            if not df_fm.empty and len(df_fm["close"].dropna()) > len(valid_close):
+                return df_fm
         return df
     except Exception as e:
         print(f"  ❌ 下載 {ticker} 價量資料失敗: {e}，嘗試 FinMind 備援")
@@ -1640,7 +1647,7 @@ def predict_with_top_features(df: pd.DataFrame, top_features: list, best_params:
     use_features = top_features[:TOP_N_FEATURES]
     
     X_last = df[use_features].iloc[[-1]].astype(np.float32).values
-    current_price = float(df["close"].iloc[-1])
+    current_price = float(df["close"].dropna().iloc[-1])
     latest_date = df.index[-1].strftime('%Y-%m-%d')
     
     atr_14 = current_price * 0.02
@@ -2845,6 +2852,21 @@ def run_analysis(gid: str = None, tab_name: str = None, custom_codes: str = None
     summary_data, val_data_all = [], []
     total_stocks = len(stocks)
 
+    def _append_price_only(stock_id, company, df_price, reason):
+        # 預測被略過時仍帶入最後有效收盤，讓持股段能顯示股價與損益
+        try:
+            valid = df_price["close"].dropna()
+            if valid.empty:
+                return
+            summary_data.append({
+                "stock_id": stock_id, "company": company,
+                "latest_date": valid.index[-1].strftime('%Y-%m-%d'),
+                "current_price": round(float(valid.iloc[-1]), 2),
+                "advice": f"資料不足略過預測（{reason}），僅提供收盤價",
+            })
+        except Exception:
+            pass
+
     for idx, (ticker, stock_id, company) in enumerate(stocks, 1):
         _report(idx, total_stocks, stock_id, company, f"\n[{idx}/{total_stocks}] 正在分析 {stock_id} {company} ...")
         
@@ -2867,10 +2889,12 @@ def run_analysis(gid: str = None, tab_name: str = None, custom_codes: str = None
                 
         if len(df) < 80:
             print(f"  ⚠️ 資料筆數不足 ({len(df)} < 80 筆)，略過。")
+            _append_price_only(stock_id, company, df_price, "資料筆數不足")
             continue
 
         if df['volume'].tail(20).mean() < (1000 * 1000 if df['volume'].mean() > 50000 else 1000):
             print(f"  ⚠️ 流動性不足，略過。")
+            _append_price_only(stock_id, company, df_price, "流動性不足")
             continue
 
         if not df_macro.empty:
@@ -2885,6 +2909,7 @@ def run_analysis(gid: str = None, tab_name: str = None, custom_codes: str = None
         all_features, effective = feature_selection(df)
         if all_features is None: 
             print("  ⚠️ 特徵或資料筆數不足，略過預測")
+            _append_price_only(stock_id, company, df_price, "特徵或資料筆數不足")
             continue
 
         top_features_list = effective["feature"].tolist()
