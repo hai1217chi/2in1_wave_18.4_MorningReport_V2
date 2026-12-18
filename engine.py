@@ -797,13 +797,64 @@ def build_custom_stock_list(codes_text: str, company_map: dict = None) -> list:
     print(f"✅ 自選股清單共 {len(stocks)} 檔：{[s[1] for s in stocks]}")
     return stocks
 
+def fetch_finmind_price(ticker: str, period: str = PERIOD) -> pd.DataFrame:
+    """
+    FinMind 備援：yfinance 抓不到台股價量時（例如 00676R.TW、00403A.TW 等
+    Yahoo 回 404 的 ETF 代號），改用 FinMind TaiwanStockPrice 補齊。
+    回傳格式與 fetch_yahoo_data 相同：date-only index + open/high/low/close/volume。
+    """
+    upper = str(ticker).upper()
+    if upper.endswith(".TWO"):
+        stock_id = upper[:-4]
+    elif upper.endswith(".TW"):
+        stock_id = upper[:-3]
+    else:
+        return pd.DataFrame()
+
+    # period 換算起始日（2y / 6mo / 10d 等，抓不到就預設 2 年）
+    days = 730
+    m = re.match(r"^(\d+)(y|mo|d)$", str(period).strip())
+    if m:
+        n, unit = int(m.group(1)), m.group(2)
+        days = n * 365 if unit == "y" else n * 30 if unit == "mo" else n
+    start_date = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
+
+    try:
+        dl = DataLoader()
+        token = FINMIND_TOKEN or os.environ.get("FINMIND_TOKEN", "")
+        if token:
+            dl.login_by_token(token)
+        raw = dl.taiwan_stock_daily(stock_id=stock_id, start_date=start_date)
+        if raw is None or raw.empty:
+            print(f"  ⚠️ FinMind 也抓不到 {stock_id} 價量資料")
+            return pd.DataFrame()
+        df = pd.DataFrame({
+            "open": pd.to_numeric(raw["open"], errors="coerce"),
+            "high": pd.to_numeric(raw["max"], errors="coerce"),
+            "low": pd.to_numeric(raw["min"], errors="coerce"),
+            "close": pd.to_numeric(raw["close"], errors="coerce"),
+            "volume": pd.to_numeric(raw["Trading_Volume"], errors="coerce"),
+        })
+        df.index = pd.to_datetime(raw["date"])
+        df = df[~df.index.duplicated(keep="last")].sort_index()
+        df.dropna(how="all", inplace=True)
+        if not df.empty:
+            print(f"  ✅ {ticker} 改用 FinMind 備援取得 {len(df)} 筆價量資料")
+        return df
+    except Exception as e:
+        print(f"  ❌ FinMind 備援抓取 {ticker} 失敗: {e}")
+        return pd.DataFrame()
+
+
 def fetch_yahoo_data(ticker: str, period: str = PERIOD) -> pd.DataFrame:
     """
     V16：統一使用 date-only index（tz-naive, UTC normalized）確保跨市場對齊。
+    yfinance 回空或失敗時，台股代號自動改用 FinMind 備援（fetch_finmind_price）。
     """
     try:
         df = yf.download(ticker, period=period, auto_adjust=True, progress=False)
-        if df.empty: return pd.DataFrame()
+        if df.empty:
+            return fetch_finmind_price(ticker, period)
         
         if isinstance(df.columns, pd.MultiIndex): 
             df.columns = df.columns.get_level_values(0)
@@ -820,8 +871,8 @@ def fetch_yahoo_data(ticker: str, period: str = PERIOD) -> pd.DataFrame:
         df.dropna(how='all', inplace=True)
         return df
     except Exception as e:
-        print(f"  ❌ 下載 {ticker} 價量資料失敗: {e}")
-        return pd.DataFrame()
+        print(f"  ❌ 下載 {ticker} 價量資料失敗: {e}，嘗試 FinMind 備援")
+        return fetch_finmind_price(ticker, period)
 
 def fetch_chip_data(stock_id: str, dl) -> pd.DataFrame:
     start_date = (datetime.now() - pd.DateOffset(years=2)).strftime('%Y-%m-%d')
