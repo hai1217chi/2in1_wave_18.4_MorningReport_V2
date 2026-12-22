@@ -256,14 +256,22 @@ def markdown_to_html(md_text: str) -> str:
     return "\n".join(html_lines)
 
 
-def call_gemini(prompt: str, api_key: str) -> str:
+def call_gemini(prompt: str, api_key: str, required_headings: list | None = None) -> str:
     """呼叫 Gemini API，回傳生成的文字內容。暫時性錯誤（429/5xx/連線問題）自動重試，最多 3 次。"""
+    best = ""
+    last_reason = ""
     for attempt in range(3):
         try:
             resp = requests.post(
                 GEMINI_URL,
                 params={"key": api_key},
-                json={"contents": [{"parts": [{"text": prompt}]}]},
+                json={
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {
+                        "maxOutputTokens": 8192,
+                        "thinkingConfig": {"thinkingBudget": 1024},
+                    },
+                },
                 timeout=120,
             )
             if resp.status_code in (429, 500, 502, 503, 504) and attempt < 2:
@@ -279,12 +287,32 @@ def call_gemini(prompt: str, api_key: str) -> str:
                 print(f"⚠ Gemini 連線失敗，{wait} 秒後重試（第 {attempt + 2}/3 次）")
                 time.sleep(wait)
                 continue
+            if best:
+                print(f"⚠ Gemini 連線失敗且重試用盡，回傳先前取得的最佳內容（{last_reason}）")
+                return best
             raise
 
         try:
-            return data["candidates"][0]["content"]["parts"][0]["text"].strip()
-        except (KeyError, IndexError) as e:
+            candidate = data["candidates"][0]
+            parts = candidate["content"]["parts"]
+            text = "".join(part.get("text", "") for part in parts).strip()
+            finish_reason = candidate.get("finishReason", "")
+        except (KeyError, IndexError, TypeError) as e:
             raise RuntimeError(f"Gemini 回傳格式異常，無法解析內容: {data}") from e
+
+        missing = [h for h in (required_headings or []) if f"## {h}" not in text]
+        if finish_reason in ("", "STOP") and not missing and text:
+            return text
+        if len(text) > len(best):
+            best = text
+        last_reason = f"finishReason={finish_reason or '（無）'}，缺章節：{missing if missing else '無'}"
+        if attempt < 2:
+            print(f"⚠ Gemini 生成不完整（{last_reason}），3 秒後重試（第 {attempt + 2}/3 次）")
+            time.sleep(3)
+            continue
+
+    print(f"⚠ Gemini 生成仍不完整（{last_reason}），回傳最佳內容")
+    return best
 
 
 def build_portfolio_prompt(merged_holdings: list, news_headlines: dict) -> str:
@@ -373,7 +401,7 @@ def generate_market_overview(market_snapshot: dict | None, news_headlines: dict 
         raise RuntimeError("找不到環境變數 GEMINI_API_KEY，請確認 GitHub Secrets 有設定。")
 
     prompt = build_market_overview_prompt(market_snapshot or {}, news_headlines or {})
-    return call_gemini(prompt, api_key)
+    return call_gemini(prompt, api_key, required_headings=["今天盤勢", "國際新聞觀察"])
 
 
 def generate_category_briefing(summary_data: list, tab_name: str) -> str:
@@ -389,4 +417,4 @@ def generate_category_briefing(summary_data: list, tab_name: str) -> str:
         return "⚠️ 今日沒有任何個股通過篩選，無法生成晨報。"
 
     prompt = build_category_prompt(summary_data, tab_name)
-    return call_gemini(prompt, api_key)
+    return call_gemini(prompt, api_key, required_headings=["今日操作策略", "類股輪動觀察", "黑馬股觀察", "風險提醒", "推薦股票", "一句總結"])
