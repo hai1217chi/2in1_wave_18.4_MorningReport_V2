@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>每日 AI 晨報 Dashboard - 2026-12-24</title>
+<style>
+body { font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", Arial, sans-serif;
+       background:#f4f5f7; margin:0; padding:24px; color:#222; }
+h1 { font-size:22px; }
+.date { color:#888; margin-bottom:20px; }
+.grid { display:flex; flex-wrap:wrap; gap:16px; }
+.card { background:#fff; border-radius:12px; padding:18px 20px; width:320px;
+        box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+.card h2 { margin:0 0 8px 0; font-size:18px; }
+.tag { display:inline-block; padding:2px 8px; border-radius:6px; font-size:12px;
+       background:#eef2ff; color:#3949ab; margin-right:6px; }
+.risk-NORMAL { background:#e8f5e9; color:#2e7d32; }
+.risk-CAUTION { background:#fff8e1; color:#f9a825; }
+.risk-HIGH_RISK { background:#ffebee; color:#c62828; }
+.risk-CRASH { background:#efebe9; color:#4e342e; }
+.signals { margin:10px 0; font-size:13px; color:#444; }
+.stocks { margin:10px 0; font-size:14px; }
+.one-liner { margin-top:10px; padding-top:10px; border-top:1px dashed #ddd;
+             font-size:13px; color:#555; line-height:1.5; font-weight:600; }
+.full-briefing { margin-top:10px; font-size:13px; }
+.full-briefing summary { cursor:pointer; color:#3949ab; font-weight:600; }
+.briefing-body { margin-top:10px; line-height:1.7; font-size:13px; color:#333; }
+.briefing-body h2, .briefing-body h3 { font-size:14px; margin:14px 0 6px 0; color:#1a237e; }
+.briefing-body p { margin:4px 0; }
+.market-card { width:100%; }
+.overview-card { width:100%; }
+.overview-card h3 { font-size:14px; margin:10px 0 4px 0; color:#1a237e; }
+.overview-card p { margin:4px 0; font-size:13px; line-height:1.7; }
+.market-card table { border-collapse:collapse; margin:6px 0 12px 0; font-size:13px; }
+.market-card td { padding:3px 10px 3px 0; }
+.market-card .up { color:#c62828; }
+.market-card .down { color:#2e7d32; }
+.archive { margin-top:30px; font-size:13px; }
+.archive a { color:#3949ab; text-decoration:none; margin-right:10px; }
+.disclaimer { margin-top:24px; font-size:12px; color:#999; }
+</style>
+</head>
+<body>
+<h1>📊 每日 AI 晨報 Dashboard</h1>
+<div class="date">2026-12-24 自動產生</div>
+<div class="grid">
+
+    <div class="card overview-card">
+        <h2>🗞️ 市場總覽</h2>
+        <h3>今天盤勢</h3>
+<br>
+<p>台股前一交易日展現強勁動能，加權指數大漲 2.82%，以 39,520.69 點作收。在國際市場方面，美股表現分歧，道瓊指數受美中貿易休戰延長激勵，重返 50,106.46 點（漲幅 0.62%），S&P 500 小漲 0.4%，納斯達克幾近持平，但費半指數則逆勢下跌 2.91%。</p>
+<br>
+<p>在總經與籌碼風向部分，VIX 恐慌指數下跌 7.76% 至 15.68，市場情緒尚稱穩定；然而，美國核心 PCE 升至 3.4%，推動美債 10 年期殖利率走高至 5.03%，市場對 1 月升息的預期升溫。今日台股開盤前，需密切留意費半指數走弱與美債殖利率攀升對電子權值股帶來的壓力，以及在指數逼近 4 萬點大關之際的調節賣壓。</p>
+<br>
+<h3>國際新聞觀察</h3>
+<br>
+<p>1. **美國通膨數據與升息預期升溫**：美國核心 PCE 數據攀升至 3.4%，帶動美債 10 年期殖利率走高至 5.03%，市場定價 1 月升息一碼機率達 85%。此宏觀變數將持續牽動高本益比科技股的評價調整，需防範資金成本上升對台股高檔震盪帶來的潛在壓力。</p>
+<p>2. **美中貿易休戰延長與科技股連動**：美中貿易關係釋出利多延長休戰期，激勵道瓊指數重返 5 万點大關，且 AI 相關需求與輝達（Nvidia）的反彈表現，仍是支撐台積電 ADR 及台股供應鏈多頭續航的重要風向球。</p>
+    </div>
+    
+
+    <div class="card market-card">
+        <h2>🌍 市場快照</h2>
+        <b>台股</b><table><tr><td>加權指數</td><td>39520.69</td><td class="up">2.82%</td></tr></table><b>美股</b><table><tr><td>道瓊</td><td>50106.46</td><td class="up">0.62%</td></tr><tr><td>那斯達克</td><td>25028.96</td><td class="up">0.05%</td></tr><tr><td>S&P500</td><td>7378.44</td><td class="up">0.4%</td></tr><tr><td>費半SOX</td><td>9831.26</td><td class="down">-2.91%</td></tr></table><b>國際</b><table><tr><td>VIX恐慌指數</td><td>15.68</td><td class="down">-7.76%</td></tr><tr><td>美元指數DXY</td><td>106.34</td><td class="up">0.17%</td></tr><tr><td>美債10年殖利率</td><td>5.03</td><td class="up">0.36%</td></tr><tr><td>黃金</td><td>3641.4</td><td class="up">0.95%</td></tr><tr><td>原油WTI</td><td>81.18</td><td class="down">-3.75%</td></tr></table>
+    </div>
+    
+
+    <div class="card">
+        <h2>權值股</h2>
+        <span class="tag risk-NORMAL">風險模式：NORMAL</span>
+        <span class="tag">市場模式：SIDEWAYS</span>
+        <div class="signals">訊號分布：買入:1檔 🔍 觀察:13檔 🔥 黑馬起漲:1檔 減碼:2檔 賣出:2檔 未知:1檔</div>
+        <div class="stocks"><b>推薦關注：</b>3037 欣興、3711 日月光投控、2383 台光電</div>
+        <div class="one-liner">💡 盤整格局法人點火局部黑馬，AI 信心不足宜嚴守紀律、保守觀望、逢低區間操作。</div>
+        <details class="full-briefing">
+            <summary>📋 查看完整 AI 晨報內容</summary>
+            <div class="briefing-body"><h3>今日操作策略</h3>
+<p>今日權值股整體訊號偏向保守。扣除大量因 AI 信心未達動態門檻而轉為「觀察」的個股後，市場實際具備積極買進訊號的個股稀少，且大盤與指標權值如台積電、鴻海、聯發科均面臨短線動能放緩或轉弱。整體市場處於盤整（SIDEWAYS）模式，操作上應以嚴守紀律、不追高、逢低區間操作或觀望為主，避免過度積極建立大部位。</p>
+<br>
+<h3>類股輪動觀察</h3>
+<p>目前資料顯示類股資金熱度全面落在 50.0 分的中性水準（歸類於其他與 ETF），缺乏明確的主流強勢類股帶動。這意味著盤面缺乏強烈的類股凝聚力，資金多處於輪動或觀望狀態。在此情況下，追價風險相對較高，短線操作應避免盲目追逐單一飆股，宜聚焦於具備法人連續買超或技術面剛完成壓縮蓄勢的個股，透過低接方式應對盤整盤。</p>
+<br>
+<h3>黑馬股觀察</h3>
+<p>1. **聯電（2303）**：HorseScore 高達 40 分，評分細項顯示「BB擠壓、ADX>25、法人連買」。這代表股價在布林通道壓縮後帶量突破或蓄勢待發，且伴隨法人資金點火與趨勢成形，短線爆發力強。</p>
+<p>2. **元大台灣50（0050）**：HorseScore 達 25 分，具備「通道窄<10%分位、法人連買」特徵，顯示指數級別的 ETF 正在極窄幅中蓄勢，法人持續佈局。</p>
+<p>3. **國泰金（2882） / 中信金（2891）**：HorseScore 皆為 20 分，具備「ADX>25、法人連買」訊號。金融權值近期展現一定的抗跌與法人承接力道。</p>
+<p>*註：黑馬評分僅代表短線技術面與籌碼的爆發力潛能，並不等同於 AI 對中長期趨勢方向的絕對信心，進場仍需搭配風控。*</p>
+<br>
+<h3>風險提醒</h3>
+<p>目前的風險模式雖顯示為 NORMAL，但多數權值股的「AI上漲機率」偏低（普遍低於 53% 的動態門檻），導致多數原先評估可買進的個股被強制降級為「觀察」或「減碼」。這種量化模型原建議與 AI 決定閘道（Decision Gate）之間的保守調節，暗示市場存在方向不明確、信心不足的隱性風險。投資人應特別留意大盤與權值股（如鴻海、大盤指數）出現減碼或賣出訊號時的下檔壓力。</p>
+<br>
+<h3>推薦股票</h3>
+<p>1. **欣興（3037）**：雖然 AI 機率略低於門檻且處於盤整盤，但在權值排行中名列前茅，且策略建議採「mean-reversion / RSI低接」，適合在區間內逢低高出低進，不宜追價。</p>
+<p>2. **聯電（2303）**：黑馬評分冠居群雄（40分），具備通道壓縮與法人連買優勢，若短線帶量表態，可列為技術面短打的追蹤標的。</p>
+<p>3. **中信金（2891）**：兼具「黑馬起漲」訊號與法人連買支撐，在盤整格局中屬於相對有資金點火、抗跌防守的權值選擇。</p>
+<br>
+<h3>一句總結</h3>
+<p>盤整格局法人點火局部黑馬，AI 信心不足宜嚴守紀律、保守觀望、逢低區間操作。</p></div>
+        </details>
+    </div>
+    
+
+    <div class="card">
+        <h2>AI概念股</h2>
+        <span class="tag risk-NORMAL">風險模式：NORMAL</span>
+        <span class="tag">市場模式：SIDEWAYS</span>
+        <div class="signals">訊號分布：買入:2檔 🔍 觀察:20檔 觀望:6檔 減碼:5檔 賣出:11檔 未知:16檔</div>
+        <div class="stocks"><b>推薦關注：</b>5351O 鈺創、3037 欣興、6669 緯穎</div>
+        <div class="one-liner">💡 盤整格局資金分散，操作宜嚴守區間低接、不宜追高，並聚焦短線量能與籌碼轉強的黑馬標的。</div>
+        <details class="full-briefing">
+            <summary>📋 查看完整 AI 晨報內容</summary>
+            <div class="briefing-body"><h3>今日操作策略</h3>
+<p>今日 AI 概念股整體呈現「盤整偏弱」的市場模式（MARKET_MODE=SIDEWAYS）。從決策分佈來看，多數個股面臨 AI 信心不足（多數低於動態門檻）而被鎖定在「觀察」等級，且盤面上充斥減碼與賣出訊號。面對盤整盤，操作核心應採取「RSI低接、區間高出低進，嚴禁追高」，並以防守與資產保護為優先。</p>
+<br>
+<h3>類股輪動觀察</h3>
+<p>目前資料顯示類股僅有「其他」（熱度 50.0 分），缺乏明確的主流類股聚攏效應。由於熱度未達強勢熱絡標準，資金呈現分散與觀望態勢。在此環境下，追價風險極高，盤面較無持續性的類股點火行情，操作上應以個股技術面與籌碼面為依歸，切勿盲目追逐單日爆量標的。</p>
+<br>
+<h3>黑馬股觀察</h3>
+<p>從黑馬排行榜中，可留意以下兩檔短線動能較強的標的：</p>
+<p>1. **精誠（6214）**：HorseScore 高達 45 分，具備「股數爆量 > 2倍、成交值爆量 > 2.5 倍（資金流）、20日新高」的強烈短線爆發特徵。</p>
+<p>2. **瑞昱（2379）**：HorseScore 為 40 分，伴隨「股數爆量 > 2倍、20日新高、法人連買」，籌碼與量能同步增溫。</p>
+<p>*註：黑馬評分僅代表短線資金流向與爆發力，不等於 AI 對中長線趨勢方向的絕對信心，操作上仍須嚴設停損。*</p>
+<br>
+<h3>風險提醒</h3>
+<p>目前市場風險模式雖為 `NORMAL`，但大盤處於 `SIDEWAYS` 盤整格局，且多數個股的 AI 上漲機率偏低、期望值（Expectancy）呈現負值，顯示追價勝率不高。特別是部分個股如京元電子（2449）、台燿（6214 變體/個股數據中的賣出標的）等出現多週期同步走弱與風控賣出訊號，持股若觸及停損或轉弱務必嚴格執行紀律，避免在盤整中遭到多空雙巴。</p>
+<br>
+<h3>推薦股票</h3>
+<p>1. **鈺創（5351O）**：雖面臨盤整盤，但具備買入訊號與 MACD 金叉，短線若拉回可利用區間低接。</p>
+<p>2. **欣興（3037）**：盤勢評級尚可，短線維持買入訊號，適合於箱型區間內採取逢低佈局策略。</p>
+<p>3. **精誠（6214）**：黑馬評分居冠，伴隨成交值爆量與 20 日新高，資金流向明顯，適合短線技術派關注其量價延續性。</p>
+<br>
+<h3>一句總結</h3>
+<p>盤整格局資金分散，操作宜嚴守區間低接、不宜追高，並聚焦短線量能與籌碼轉強的黑馬標的。</p></div>
+        </details>
+    </div>
+    
+
+    <div class="card">
+        <h2>我的持股</h2>
+        <span class="tag risk-NORMAL">風險模式：NORMAL</span>
+        <span class="tag">市場模式：SIDEWAYS</span>
+        <div class="signals">訊號分布：🔍 觀察:2檔 未知:1檔 持平觀望:2檔</div>
+        <div class="stocks"><b>推薦關注：</b>2303 聯電、3481 群創、00403A 主動統一升級50</div>
+        <div class="one-liner">💡 （無總結）</div>
+        <details class="full-briefing">
+            <summary>📋 查看完整 AI 晨報內容</summary>
+            <div class="briefing-body"><p>### 2303 聯電</p>
+<p>- **目前狀況**：目前收盤 82.1 元，買入價 92.5 元，未實現虧損約 11.24%，AI 上漲機率僅 27.6%，交易信號為「觀察」。</p>
+<p>- **今日建議**：**續抱／暫時觀望**。雖然目前處於約 11% 的套牢虧損狀態，但 AI 信心不足且市場呈盤整（SIDEWAYS），不宜在方向不明時盲目砍在低點或盲目加碼。配合近期半導體與台積電相關題材震盪，建議先鎖定觀察，嚴守停損紀律，靜待趨勢明朗。</p>
+<br>
+<p>### 3481 群創</p>
+<p>- **目前狀況**：目前收盤 30.7 元，買入價 34.9 元，未實現虧損約 12.03%，AI 上漲機率僅 23.1%，交易信號為「觀察」。</p>
+<p>- **今日建議**：**續抱／嚴守風險**。面板股短線震盪偏弱，目前虧損幅度已逾一成。量化數據顯示 AI 上漲機率偏低，缺乏向上動能。考量整體市場結構，不建議在此時加碼攤平，應以控制風險為主，若後續跌破關鍵支防線則考慮適度減碼。</p>
+<br>
+<p>### 00403A 主動統一升級50</p>
+<p>- **目前狀況**：目前收盤 7.55 元，買入價 10.5 元，未實現虧損高達 28.1%，本次量化數據不足，僅提供收盤價參考。</p>
+<p>- **今日建議**：**保守觀望**。由於缺乏量化指標與 AI 預測數據，無法進行精確的技術評估。但考量帳面虧損已達 28.1%，建議先檢視個人資產配置比例，若屬波動較大的主動型 ETF，應保持耐心或依據自身風險承受度評估是否進行資產調整，切勿盲目追價。</p>
+<br>
+<p>### 00673R 期元大S&P原油反1</p>
+<p>- **目前狀況**：目前收盤 11.32 元，買入價 10.52 元，未實現獲利約 7.6%，AI 上漲機率 61.6%，交易信號為「持平觀望」。</p>
+<p>- **今日建議**：**續抱（維持現狀）**。反向 ETF 在大盤或特定反彈結構中通常扮演避險角色，目前帳面有微幅獲利。雖然 AI 機率達 61.6%，但受限於大盤反彈結構的 Regime 規範，強制降至持平觀望。建議續抱以發揮避險功能，不須急於獲利了結或加碼。</p>
+<br>
+<p>### 00676R 富邦臺灣加權反1</p>
+<p>- **目前狀況**：目前收盤 6.18 元，買入價 6.2 元，未實現損益約 -0.32%，AI 上漲機率 66.3%，交易信號為「持平觀望」。</p>
+<p>- **今日建議**：**續抱（維持現狀）**。成本與現價相近，處於微幅虧損邊緣。考量市場整體環境雖有美股帶動的反彈氣氛（如 Fed 利率預期與輝達帶動科技股），但反向 ETF 主要作為對沖整體持股風險之用。在空頭環境 Regime 下，維持持平觀望，續留部位以對抗可能的市場回檔風險。</p>
+<br>
+<p>---</p>
+<br>
+<h3>持股總結</h3>
+<p>整體持股目前呈現「個股套牢、避險部位持平」的結構。傳統電子股（聯電、群創）與主動型 ETF 皆處於顯著的未實現虧損狀態（約 -11% 至 -28% 不等），且量化 AI 信心偏低；相對地，兩檔台股與原油反向 ETF（00673R、00676R）則發揮了部分避險或持平的作用。</p>
+<br>
+<p>**優先處理建議**：</p>
+<p>1. **個股風控**：聯電與群創短線技術面偏弱，應設定好停損底線，避免情緒性殺低，但也不宜貿然攤平。</p>
+<p>2. **避險配置**：反向 ETF 續留以應對總體經濟數據（如美國 PCE 通膨與升息預期）可能帶來的市場波動。建議優先檢視整體資產的現金水位與風險承受度，靜待量化訊號轉強再行調整。</p></div>
+        </details>
+    </div>
+    
+</div>
+<div class="archive">
+    <b>歷史紀錄：</b><a href="reports/2026-12-23.html">2026-12-23</a><a href="reports/2026-12-22.html">2026-12-22</a><a href="reports/2026-12-21.html">2026-12-21</a><a href="reports/2026-12-19.html">2026-12-19</a><a href="reports/2026-12-18.html">2026-12-18</a><a href="reports/2026-12-17.html">2026-12-17</a><a href="reports/2026-12-16.html">2026-12-16</a><a href="reports/2026-12-15.html">2026-12-15</a><a href="reports/2026-12-14.html">2026-12-14</a><a href="reports/2026-12-12.html">2026-12-12</a><a href="reports/2026-12-11.html">2026-12-11</a><a href="reports/2026-12-10.html">2026-12-10</a><a href="reports/2026-12-09.html">2026-12-09</a><a href="reports/2026-12-08.html">2026-12-08</a>
+</div>
+<div class="disclaimer">內容為量化模型 + AI 輸出，僅供參考，不構成投資建議。</div>
+</body>
+</html>
