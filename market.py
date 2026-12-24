@@ -32,17 +32,52 @@ GLOBAL_TICKERS = {
 NEWS_KEYWORDS = ["Fed 利率", "NVIDIA", "台積電 ADR", "OpenAI", "Google AI", "中國 經濟"]
 
 
-def _fetch_quote_change(ticker: str) -> dict | None:
-    """抓最近兩個交易日的收盤價，算出漲跌幅。任何一步失敗就回傳 None，不中斷整體流程。"""
+def _fetch_finmind_taiex() -> dict | None:
+    """FinMind 備援：Yahoo ^TWII 資料過舊時改抓 FinMind TAIEX。"""
     try:
-        data = yf.Ticker(ticker).history(period="5d")
-        if len(data) < 2:
+        import os
+        from FinMind.data import DataLoader
+        dl = DataLoader()
+        token = os.environ.get("FINMIND_TOKEN", "")
+        if token:
+            dl.login_by_token(api_token=token)
+        start = (datetime.now(timezone.utc) - timedelta(days=14)).strftime("%Y-%m-%d")
+        df = dl.taiwan_stock_daily(stock_id="TAIEX", start_date=start)
+        if df is None or len(df) < 2:
             return None
-        close = data["Close"]
-        last, prev = float(close.iloc[-1]), float(close.iloc[-2])
-        return {"收盤": round(last, 2), "漲跌%": round((last / prev - 1) * 100, 2)}
+        df = df.sort_values("date")
+        last, prev = float(df["close"].iloc[-1]), float(df["close"].iloc[-2])
+        return {"日期": str(df["date"].iloc[-1])[:10], "收盤": round(last, 2),
+                "漲跌%": round((last / prev - 1) * 100, 2)}
     except Exception:
         return None
+
+
+def _fetch_quote_change(ticker: str) -> dict | None:
+    """抓最近兩個交易日的收盤價，算出漲跌幅。任何一步失敗就回傳 None，不中斷整體流程。
+
+    2026-12-24 晨報誤報大漲根因：Yahoo ^TWII 只回傳到 12/21 的舊資料，
+    舊版不檢查日期、快照也不帶日期，提示詞又宣稱是前一交易日收盤。
+    修復：快照帶日期；台股指數若最後一筆距今超過 4 天（跨週末/假日容忍），
+    改用 FinMind TAIEX 備援；備援也失敗就回傳 None，不拿舊資料冒充。
+    """
+    try:
+        data = yf.Ticker(ticker).history(period="10d")
+        data = data.dropna(subset=["Close"])
+        if len(data) < 2:
+            raise ValueError("資料不足")
+        close = data["Close"]
+        last, prev = float(close.iloc[-1]), float(close.iloc[-2])
+        last_date = data.index[-1].date()
+        if ticker in TW_TICKERS.values():
+            tw_today = (datetime.now(timezone.utc) + timedelta(hours=8)).date()
+            if (tw_today - last_date).days > 4:
+                print(f"⚠ {ticker} Yahoo 資料過舊（最後一筆 {last_date}），改用 FinMind 備援")
+                return _fetch_finmind_taiex() if ticker == "^TWII" else None
+        return {"日期": str(last_date), "收盤": round(last, 2),
+                "漲跌%": round((last / prev - 1) * 100, 2)}
+    except Exception:
+        return _fetch_finmind_taiex() if ticker == "^TWII" else None
 
 
 def fetch_market_snapshot() -> dict:
