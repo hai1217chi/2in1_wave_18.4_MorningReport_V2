@@ -60,6 +60,7 @@ def _fetch_quote_change(ticker: str) -> dict | None:
     舊版不檢查日期、快照也不帶日期，提示詞又宣稱是前一交易日收盤。
     修復：快照帶日期；台股指數若最後一筆距今超過 4 天（跨週末/假日容忍），
     改用 FinMind TAIEX 備援；備援也失敗就回傳 None，不拿舊資料冒充。
+    2026-12-30 落後一天缺陷：Yahoo ^TWII 僅落後一天、未超過 4 天門檻時仍會誤用舊資料，故 ^TWII 一律與 FinMind 比較日期，取較新一筆（同日用 FinMind）。
     """
     try:
         data = yf.Ticker(ticker).history(period="10d")
@@ -74,8 +75,15 @@ def _fetch_quote_change(ticker: str) -> dict | None:
             if (tw_today - last_date).days > 4:
                 print(f"⚠ {ticker} Yahoo 資料過舊（最後一筆 {last_date}），改用 FinMind 備援")
                 return _fetch_finmind_taiex() if ticker == "^TWII" else None
-        return {"日期": str(last_date), "收盤": round(last, 2),
-                "漲跌%": round((last / prev - 1) * 100, 2)}
+        result = {"日期": str(last_date), "收盤": round(last, 2),
+                  "漲跌%": round((last / prev - 1) * 100, 2)}
+        if ticker == "^TWII":
+            fm = _fetch_finmind_taiex()
+            if fm and fm["日期"] >= result["日期"]:
+                if fm["日期"] > result["日期"]:
+                    print(f"⚠ ^TWII Yahoo 落後（{result['日期']}），改用 FinMind {fm['日期']}")
+                return fm
+        return result
     except Exception:
         return _fetch_finmind_taiex() if ticker == "^TWII" else None
 
